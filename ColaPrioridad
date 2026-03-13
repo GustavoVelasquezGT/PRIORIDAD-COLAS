@@ -1,0 +1,96 @@
+import java.util.PriorityQueue;
+import java.util.Comparator;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        SupportCenter center = new SupportCenter();
+
+        center.addTicket(new Ticket(1, "Ana", 3, 100, "No puedo iniciar sesión"));
+        center.addTicket(new Ticket(2, "Luis", 5, 120, "Sistema caído"));
+        center.addTicket(new Ticket(3, "Marta", 5, 110, "Error de pagos"));
+        center.addTicket(new Ticket(4, "Pedro", 2, 130, "Consulta general"));
+        center.addTicket(new Ticket(5, "Sofía", 3, 90, "Cambio de contraseña"));
+
+        System.out.println("Atendiendo tickets:\n");
+
+        while (!center.isEmpty()) {
+            Ticket t = center.attendTicket();
+            System.out.println(t);
+        }
+    }
+}
+
+
+// ===================================================
+// CLASE TICKET
+// ===================================================
+class Ticket {
+
+    int id;
+    String cliente;
+    int prioridad;
+    long timestamp;
+    String descripcion;
+
+    public Ticket(int id, String cliente, int prioridad, long timestamp, String descripcion) {
+        this.id = id;
+        this.cliente = cliente;
+        this.prioridad = prioridad;
+        this.timestamp = timestamp;
+        this.descripcion = descripcion;
+    }
+
+    @Override
+    public String toString() {
+        return "Ticket id=" + id + " (prioridad " + prioridad + ", ts " + timestamp + ")";
+    }
+}
+
+
+// ===================================================
+// CLASE SUPPORTCENTER
+// ===================================================
+class SupportCenter {
+
+    private PriorityQueue<Ticket> cola;
+
+    public SupportCenter() {
+
+        cola = new PriorityQueue<>(new Comparator<Ticket>() {
+
+            @Override
+            public int compare(Ticket t1, Ticket t2) {
+
+                // PRIORIDAD DESC
+                if (t1.prioridad != t2.prioridad) {
+                    return Integer.compare(t2.prioridad, t1.prioridad);
+                }
+
+                // TIMESTAMP ASC
+                return Long.compare(t1.timestamp, t2.timestamp);
+            }
+        });
+    }
+
+    public void addTicket(Ticket t) {
+        cola.add(t);
+    }
+
+    public Ticket nextTicket() {
+        return cola.peek();
+    }
+
+    public Ticket attendTicket() {
+        return cola.poll();
+    }
+
+    public int pendingCount() {
+        return cola.size();
+    }
+
+    public boolean isEmpty() {
+        return cola.isEmpty();
+    }
+}
